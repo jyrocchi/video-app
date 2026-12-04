@@ -1,12 +1,17 @@
-# JyroCam 1.0.5 — ajustes de imagen y rotación automática
+# JyroCam — Windows 1.0.5 y Android 1.0.6
 
 ## Descargas
 
 - Windows x64: `JyroCam-Portable-1.0.5.exe`.
-- Android 7.0 o posterior: `JyroCam-1.0.5.apk` (ID `com.anomaly.camstream.debug`, versionCode 6, versionName `1.0.5-debug`).
+- Android 7.0 o posterior: `JyroCam-1.0.6.apk` (ID `com.anomaly.camstream.debug`, versionCode 7, versionName `1.0.6-debug`).
 - Integridad SHA256: `checksums-1.0.5.sha256`.
 
 ## Cambios
+
+### Android 1.0.6 — enfoque automático
+
+- El botón **Enfocar** activa el enfoque automático en el centro de la imagen, tanto en la vista previa como durante la transmisión. La aplicación muestra el resultado.
+- [Notas y código fuente de Android 1.0.6](https://github.com/jyrocchi/video-app/releases/tag/v1.0.6).
 
 ### Corrección de cámara virtual — 5 de octubre de 2026
 
@@ -15,8 +20,7 @@
 - El botón **Instalar cámara virtual** comprueba el registro efectivo en Windows y muestra un error útil si falta la DLL, se bloquea su lectura o falla el registro. Se corrigió la propagación de errores del registro COM y la liberación de la DLL después de instalar.
 - El empaquetado recompila automáticamente el filtro DirectShow. Validación: `npm test`, registro COM, enumeración DirectShow y captura de cinco cuadros 720p30 con FFmpeg.
 - Cierra la aplicación anterior, abre el portable actualizado, pulsa **Instalar/Actualizar cámara virtual** y vuelve a abrir la aplicación que vaya a usar **JyroCam**.
-- El APK Android conserva su contenido y SHA256. El archivo de hashes incluye el nuevo ejecutable Windows.
-- El tag `v1.0.5` conserva la publicación original; el código de la corrección se publica en la rama [`compatibilidad-android-resolucion-fija`](https://github.com/jyrocchi/video-app/tree/compatibilidad-android-resolucion-fija).
+- El tag `v1.0.5` conserva el código fuente original. Consulta el [código de la corrección para Windows](https://github.com/jyrocchi/video-app/commit/abe6872210563a87dd2e68ebd0fad83b170b0f9f).
 
 ### Funciones de 1.0.5
 
@@ -30,7 +34,7 @@
 
 - Se conserva el protocolo `POST /stream-h264` y la cabecera `X-JyroCam-Profile`; perfiles 720p30, 720p60 y 1080p30.
 - Se mantienen los IDs de aplicación Android/Electron, CLSID DirectShow y nombre de memoria compartida.
-- Se recomienda actualizar ambos extremos a 1.0.5.
+- Android 1.0.6 es compatible con JyroCam 1.0.5 para Windows.
 
 ## Validación
 
@@ -40,7 +44,7 @@
 
 ## Actualización
 
-1. Instala JyroCam 1.0.5 para Windows y Android.
+1. Instala JyroCam 1.0.5 para Windows y JyroCam 1.0.6 para Android.
 2. En Android, activa **Rot. auto** para que el sensor oriente los cuadros durante la transmisión.
 3. Configura la IPv4 local del PC y elige el perfil antes de iniciar.
 4. Para NDI, instala NDI Runtime o NDI Tools x64 si JyroCam informa que falta el runtime; vuelve a activar NDI después de instalarlo.
