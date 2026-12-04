@@ -15,6 +15,11 @@
     <string name="fps_label">Resolución / FPS</string>
     <string name="facing_back">Trasera</string>
     <string name="facing_front">Frontal</string>
+    <string name="focus_button">Enfocar</string>
+    <string name="focus_camera_not_ready">La cámara aún no está lista</string>
+    <string name="focus_unavailable">Esta cámara no admite el enfoque automático</string>
+    <string name="focus_success">Imagen enfocada</string>
+    <string name="focus_failed">No se pudo enfocar</string>
     <string name="rotate_0">Horizontal</string>
     <string name="rotate_90">Vertical</string>
     <string name="auto_rotate_on">Rot. auto: Sí</string>

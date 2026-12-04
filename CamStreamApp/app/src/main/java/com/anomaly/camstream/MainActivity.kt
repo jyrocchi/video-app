@@ -11,6 +11,7 @@ import android.view.animation.AnimationUtils
 import android.widget.ArrayAdapter
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.Preview as CameraPreview
 import androidx.camera.lifecycle.ProcessCameraProvider
@@ -39,6 +40,7 @@ class MainActivity : AppCompatActivity() {
     private var profiles = listOf(StreamProfile.HD30)
     private var profilesInitialized = false
     private var previewProvider: ProcessCameraProvider? = null
+    private var previewCamera: Camera? = null
 
     companion object {
         private const val TAG = "MainActivity"
@@ -139,6 +141,10 @@ class MainActivity : AppCompatActivity() {
         renderStatsSummary()
 
         binding.startButton.setOnClickListener { onToggle() }
+        binding.focusButton.setOnClickListener {
+            if (streaming) StreamService.focus(this)
+            else focusAtCenter(this, previewCamera)
+        }
         binding.facingButton.setOnClickListener {
             if (!binding.facingButton.isEnabled) return@setOnClickListener
             facingBack = !facingBack
@@ -184,6 +190,8 @@ class MainActivity : AppCompatActivity() {
     private fun bindPreview() {
         if (!hasPermission(Manifest.permission.CAMERA)) return
         if (streaming) return
+        previewCamera = null
+        binding.focusButton.isEnabled = false
         val future = ProcessCameraProvider.getInstance(this)
         future.addListener({
             try {
@@ -200,7 +208,8 @@ class MainActivity : AppCompatActivity() {
                                else CameraSelector.DEFAULT_FRONT_CAMERA
                 if (streaming) return@addListener
                 provider.unbindAll()
-                provider.bindToLifecycle(this, selector, preview)
+                previewCamera = provider.bindToLifecycle(this, selector, preview)
+                binding.focusButton.isEnabled = true
                 applyPreviewTransform()
             } catch (e: Exception) {
                 Log.e(TAG, "Preview bind failed: ${e.message}")
@@ -255,10 +264,12 @@ val ip = binding.urlInput.text?.toString()?.trim().orEmpty()
             lastConnectionState = null
             lastPcLogAtMs = 0L
             streaming = true
+            previewCamera = null
             updateFacingAvailability()
             binding.fpsSpinner.isEnabled = false
             showOnAirIndicator()
             StreamService.start(this, url, fps, qualityValues[0], facingBack, rotationStep, mirrorEnabled, profile, autoRotate)
+            binding.focusButton.isEnabled = true
             setStatus(R.string.status_starting, true)
             binding.startButton.setText(R.string.stop_stream)
             startStatusPolling()

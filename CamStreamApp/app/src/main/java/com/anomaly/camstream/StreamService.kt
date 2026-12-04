@@ -22,6 +22,7 @@ import android.util.Range as AndroidRange
 import android.util.Size
 import android.view.OrientationEventListener
 import android.view.Surface
+import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
@@ -47,6 +48,7 @@ import java.util.Locale
 class StreamService : LifecycleService() {
 
     private var cameraProvider: ProcessCameraProvider? = null
+    private var streamingCamera: Camera? = null
     private val analysisExecutor: ExecutorService = Executors.newSingleThreadExecutor { r ->
         Thread(r, "CamAnalysis").apply { priority = Thread.NORM_PRIORITY + 1 }
     }
@@ -112,6 +114,7 @@ class StreamService : LifecycleService() {
         const val ACTION_START = "com.anomaly.camstream.START"
         const val ACTION_STOP = "com.anomaly.camstream.STOP"
         const val ACTION_UPDATE_TRANSFORM = "com.anomaly.camstream.UPDATE_TRANSFORM"
+        private const val ACTION_FOCUS = "com.anomaly.camstream.FOCUS"
         const val EXTRA_SERVER_URL = "server_url"
         const val EXTRA_FPS = "fps"
         const val EXTRA_PROFILE = "profile"
@@ -146,6 +149,10 @@ class StreamService : LifecycleService() {
 
         fun stop(ctx: Context) {
             ctx.startService(Intent(ctx, StreamService::class.java).apply { action = ACTION_STOP })
+        }
+
+        fun focus(ctx: Context) {
+            ctx.startService(Intent(ctx, StreamService::class.java).apply { action = ACTION_FOCUS })
         }
 
         fun updateTransform(ctx: Context, rotation: Int, mirror: Boolean, facingBack: Boolean,
@@ -199,6 +206,13 @@ class StreamService : LifecycleService() {
                     stopSelf()
                     return START_NOT_STICKY
                 }
+                ACTION_FOCUS -> {
+                    focusAtCenter(this, streamingCamera)
+                    if (!serviceActive.get()) {
+                        stopSelf(startId)
+                        return START_NOT_STICKY
+                    }
+                }
                 ACTION_UPDATE_TRANSFORM -> {
                     rotationRef.set(intent.getIntExtra(EXTRA_ROTATION, 0))
                     setAutoRotate(intent.getBooleanExtra(EXTRA_AUTO_ROTATE, false))
@@ -213,6 +227,7 @@ class StreamService : LifecycleService() {
                     }
                     if (facingBackRef.getAndSet(facingBack) != facingBack) {
                         cameraProvider?.let { provider ->
+                            streamingCamera = null
                             provider.unbindAll()
                             bindUseCases(provider, targetFpsRef.get(), facingBack)
                         }
@@ -289,6 +304,7 @@ class StreamService : LifecycleService() {
             try {
                 val providerFuture = ProcessCameraProvider.getInstance(this@StreamService)
                 providerFuture.addListener({
+                    if (!serviceActive.get()) return@addListener
                     try {
                         val provider = providerFuture.get()
                         cameraProvider = provider
@@ -309,14 +325,16 @@ class StreamService : LifecycleService() {
 
     private fun stopStreaming() {
         serviceActive.set(false)
+        streamingCamera = null
         releaseStreamingLocks()
         streamJob?.cancel()
         streamJob = null
         try {
-            cameraProvider?.unbindAll()
+            activeAnalysis?.let { cameraProvider?.unbind(it) }
         } catch (e: Exception) {
-            Log.w(TAG, "unbindAll failed: ${e.message}")
+            Log.w(TAG, "Unbinding stream analysis failed: ${e.message}")
         }
+        activeAnalysis = null
         cameraProvider = null
         uploader?.shutdown()
         uploader = null
@@ -406,7 +424,7 @@ class StreamService : LifecycleService() {
 
         try {
             provider.unbindAll()
-            provider.bindToLifecycle(this, selector, analysis)
+            streamingCamera = provider.bindToLifecycle(this, selector, analysis)
             Log.i(TAG, "Camera bound targetFps=${fps} H264")
         } catch (e: Exception) {
             Log.e(TAG, "Bind failed: ${e.message}", e)

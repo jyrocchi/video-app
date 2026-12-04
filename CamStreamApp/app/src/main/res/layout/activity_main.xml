@@ -67,6 +67,20 @@
                     android:textStyle="bold"
                     android:letterSpacing="0.15" />
             </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/focusButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom|end"
+                android:layout_marginEnd="8dp"
+                android:layout_marginBottom="8dp"
+                android:backgroundTint="@color/surface"
+                android:enabled="false"
+                android:minHeight="48dp"
+                android:text="@string/focus_button"
+                android:textColor="@color/on_surface"
+                app:cornerRadius="10dp" />
         </FrameLayout>
 
         <TextView
